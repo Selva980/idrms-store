@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>IDRMS Tech Store</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .product-grid { display: flex; gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; width: 200px; text-align: center; }
+        .card img { width: 100%; border-radius: 5px; }
+        .checkout-form { margin-top: 30px; background: white; padding: 20px; border-radius: 8px; max-width: 400px; }
+        input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; }
+        button { background: #1e3a8a; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h1>IDRMS Product Store</h1>
+
+    <div class="product-grid">
+        <div class="card">
+            <img src="https://via.placeholder.com/150" alt="Product 1">
+            <h3>Premium Watch</h3>
+            <p>₹2,999</p>
+            <button onclick="addToCart('Premium Watch', 2999, 'https://via.placeholder.com/150')">Add to Cart</button>
+        </div>
+    </div>
+
+    <div class="checkout-form">
+        <h3>Customer Details</h3>
+        <input type="text" id="fname" placeholder="First Name" required>
+        <input type="email" id="email" placeholder="Email (Subscriber Key)" required>
+        <input type="text" id="phone" placeholder="Mobile Number" required>
+        <input type="text" id="discount" placeholder="Discount Code (e.g. WELCOME10)">
+        
+        <hr>
+        <div id="cart-status">Cart is empty</div>
+        <button id="orderBtn" onclick="completeOrder()" style="display:none; margin-top:10px; width:100%;">Place Order</button>
+    </div>
+
+    <script>
+        let cart = [];
+        // PASTE YOUR PUBLISHED CLOUDPAGE URL HERE
+        const cloudPageUrl = "https://mcfw8kcgm2qzpqx3rv6h-0vyh2n1.pub.sfmc-content.com/wa1yoktzb4a";
+
+        function addToCart(name, price, img) {
+            cart.push({ name: name, price: price, img: img, qty: 1 });
+            document.getElementById('cart-status').innerText = cart.length + " item(s) in cart";
+            document.getElementById('orderBtn').style.display = "block";
+        }
+
+        async function completeOrder() {
+            const btn = document.getElementById('orderBtn');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            const payload = {
+                subscriberKey: document.getElementById('email').value,
+                firstName: document.getElementById('fname').value,
+                mobile: document.getElementById('phone').value,
+                discountCode: document.getElementById('discount').value,
+                items: cart
+            };
+
+            try {
+                const response = await fetch(cloudPageUrl, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                
+                if (result.status === "success") {
+                    alert("Order successfully sent to SFMC!");
+                    cart = []; // Reset cart
+                    location.reload();
+                } else {
+                    alert("Error: " + result.message);
+                }
+            } catch (error) {
+                alert("Connection failed. Check your CloudPage URL.");
+            } finally {
+                btn.innerText = "Place Order";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
